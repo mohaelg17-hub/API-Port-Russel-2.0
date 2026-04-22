@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Authentification</title>
+</head>
+<body>
+
+
+
+<h1>Port Russell</h1>
+  <a href="./users.html">Utilisateurs</a>
+  <a href="./catways.html">Catways</a>
+  <a href="./reservations.html">Réservations</a>
+  <a href="./dashboard.html">Dashboard</a>
+
+<h2>S’authentifier</h2>
+
+<form id="loginForm">
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="password" id="password" placeholder="Mot de passe" required>
+  <button type="submit">S’authentifier</button>
+</form>
+
+<p id="error"></p>
+
+<script>
+const form = document.getElementById('loginForm');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+
+  try {
+    const res = await fetch('/users/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      document.getElementById('error').innerText = data.message || 'Erreur';
+      return;
+    }
+
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('email', email);
+
+    window.location.href = '/dashboard.html';
+
+  } catch (err) {
+    document.getElementById('error').innerText = "Erreur serveur";
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>

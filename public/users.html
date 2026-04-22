@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Users</title>
+</head>
+<body>
+
+<h1>Users</h1>
+
+  <a href="./index.html">Retour à l'accueil</a>
+  <a href="./reservations.html">Réservations</a>
+  <a href="./dashboard.html">Dashboard</a>
+  <a href="./catways.html">Catways</a>
+
+
+<form id="userForm">
+  <input type="text" id="username" placeholder="Username" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button type="submit">Créer</button>
+</form>
+
+<ul id="usersList"></ul>
+
+<script>
+const token = localStorage.getItem('token');
+
+document.getElementById('userForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  await fetch('/users', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    body: JSON.stringify({
+      username: username.value,
+      email: email.value,
+      password: password.value
+    })
+  });
+
+  loadUsers();
+});
+
+async function loadUsers() {
+  const res = await fetch('/users', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+
+  const data = await res.json();
+  const list = document.getElementById('usersList');
+  list.innerHTML = '';
+
+  data.forEach(u => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      ${u.email}
+      <button onclick="deleteUser('${u.email}')">Supprimer</button>
+      <button onclick="updateUser('${u.email}')">Modifier</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+async function deleteUser(email) {
+  await fetch('/users/' + email, {
+    method: 'DELETE',
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+
+  loadUsers();
+}
+
+async function updateUser(email) {
+  const newUsername = prompt('Nouveau username :');
+
+  await fetch('/users/' + email, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    body: JSON.stringify({ username: newUsername })
+  });
+
+  loadUsers();
+}
+
+loadUsers();
+</script>
+
+</body>
+</html>

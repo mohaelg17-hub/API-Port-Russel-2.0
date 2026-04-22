@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+</head>
+<body>
+
+<h1>Dashboard</h1>
+
+<a href="./users.html">Utilisateurs</a>
+  <a href="./catways.html">Catways</a>
+  <a href="./reservations.html">Réservations</a>
+  <a href="./dashboard.html">Dashboard</a>
+
+
+<p>Email : <span id="userEmail"></span></p>
+<p>Date : <span id="date"></span></p>
+
+<button onclick="logout()">Déconnexion</button>
+
+<h2>Réservations du jour</h2>
+<ul id="reservations"></ul>
+
+<script>
+const token = localStorage.getItem('token');
+
+if (!token) {
+  window.location.href = '/';
+}
+
+document.getElementById('userEmail').innerText = localStorage.getItem('email');
+document.getElementById('date').innerText = new Date().toLocaleDateString();
+
+function logout() {
+  localStorage.clear();
+  window.location.href = '/';
+}
+
+async function loadReservations() {
+  try {
+    const res = await fetch('/catways', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+
+    const catways = await res.json();
+    const list = document.getElementById('reservations');
+    list.innerHTML = '';
+
+    for (let c of catways) {
+      const r = await fetch(`/catways/${c.catwayNumber}/reservations`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+
+      const reservations = await r.json();
+
+      reservations.forEach(resa => {
+        const li = document.createElement('li');
+        li.textContent = resa.clientName + ' - ' + resa.boatName;
+        list.appendChild(li);
+      });
+    }
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+loadReservations();
+</script>
+
+</body>
+</html>

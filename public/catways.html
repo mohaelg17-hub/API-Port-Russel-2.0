@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Catways</title>
+</head>
+<body>
+
+<h1>Catways</h1>
+
+  <a href="./users.html">Utilisateurs</a>
+  <a href="./index.html">Accueil</a>
+  <a href="./reservations.html">Réservations</a>
+  <a href="./dashboard.html">Dashboard</a>
+
+<button onclick="setFilter('all')">Tous</button>
+<button onclick="setFilter('long')">Long</button>
+<button onclick="setFilter('short')">Short</button>
+
+<ul id="catwaysList"></ul>
+
+<script>
+const token = localStorage.getItem('token');
+let filter = 'all';
+
+if (!token) {
+  window.location.href = '/';
+}
+
+function setFilter(f) {
+  filter = f;
+  loadCatways();
+}
+
+async function loadCatways() {
+  const res = await fetch('/catways', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+
+  const data = await res.json();
+  const list = document.getElementById('catwaysList');
+  list.innerHTML = '';
+
+  data.forEach(c => {
+    if (filter === 'all' || c.catwayType === filter) {
+      const li = document.createElement('li');
+      li.textContent = c.catwayNumber + ' - ' + c.catwayType;
+      list.appendChild(li);
+    }
+  });
+}
+
+loadCatways();
+</script>
+
+</body>
+</html>

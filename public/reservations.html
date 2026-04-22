@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Réservations</title>
+</head>
+<body>
+
+<h1>Réservations</h1>
+
+<a href="./index.html">Retour à l'accueil</a>
+<a href="./catways.html">Catways</a>  
+<a href="./users.html">Utilisateurs</a>
+<a href="./dashboard.html">Dashboard</a>
+
+<input type="number" id="catwayId" placeholder="Numéro catway">
+
+<button onclick="loadReservations()">Voir</button>
+
+<ul id="list"></ul>
+
+<script>
+const token = localStorage.getItem('token');
+
+if (!token) {
+  window.location.href = '/';
+}
+
+async function loadReservations() {
+  const id = document.getElementById('catwayId').value;
+
+  if (!id) return alert("Entre un numéro");
+
+  const res = await fetch('/catways/' + id + '/reservations', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+
+  const data = await res.json();
+
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  data.forEach(r => {
+    const li = document.createElement('li');
+    li.textContent = r.clientName + ' - ' + r.boatName;
+    list.appendChild(li);
+  });
+}
+</script>
+
+</body>
+</html>
